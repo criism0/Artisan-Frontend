@@ -35,6 +35,7 @@ import {
 import { formatCLP, formatCLPCompact } from "../../services/formatHelpers";
 import KpiCard from "../../components/UI/KpiCard";
 import PageHeader from "../../components/UI/PageHeader";
+import { KpisNivelServicio, PanelNivelServicio, useNivelServicio } from "../../components/Ventas/NivelServicio.jsx";
 
 const formatEjeY = (num) => formatCLPCompact(num, true);
 
@@ -162,6 +163,7 @@ function DashboardContent({ data, navigate, api, emisionesTrabadas = 0 }) {
   const pendientes = useMemo(() => pendientesVentas(ordenesFiltradas, direccionToCliente, 8), [ordenesFiltradas, direccionToCliente]);
   
   const hayFiltros = filtroCliente || filtroCanal;
+  const nivelServicio = useNivelServicio(api, { idCliente: filtroCliente, idCanal: filtroCanal });
   
   return (
     <>
@@ -198,20 +200,10 @@ function DashboardContent({ data, navigate, api, emisionesTrabadas = 0 }) {
         
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <KpiCard
-          icon={<ShoppingCart className="text-blue-600" size={22} />}
-          label="Órdenes totales"
-          value={kpis.total_ovs}
-          subtitle={`${kpis.pendientes} pendientes · ${kpis.entregadas} entregadas`}
-          accent="blue"
-        />
-        <KpiCard
-          icon={<DollarSign className="text-indigo-600" size={22} />}
-          label="Monto facturado"
-          value={formatCLPCompact(kpis.monto_total)}
-          subtitle="Suma de todas las OVs"
-          accent="blue"
-        />
+        {/* Nivel de servicio, $ pedido y $ entregado (2026-11-30). Reemplazan «Órdenes totales»,
+            «Monto facturado» y «Tasa de entrega», que contaba órdenes y buscaba el estado
+            «Entregado» cuando el sistema usa «Entregada», así que siempre marcaba 0 %. */}
+        <KpisNivelServicio datos={nivelServicio.datos} />
         <KpiCard
           icon={<TrendingUp className="text-green-600" size={22} />}
           label="Mes actual"
@@ -219,14 +211,9 @@ function DashboardContent({ data, navigate, api, emisionesTrabadas = 0 }) {
           subtitle="Monto emitido este mes"
           accent="green"
         />
-        <KpiCard
-          icon={<CheckCircle className="text-lime-600" size={22} />}
-          label="Tasa de entrega"
-          value={pctText(kpis.entregadas, kpis.total_ovs)}
-          subtitle={`${kpis.entregadas} de ${kpis.total_ovs} entregadas`}
-          accent="green"
-        />
       </div>
+
+      <PanelNivelServicio datos={nivelServicio.datos} error={nivelServicio.error} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <GraficoTendencia tendencia={tendencia} />
@@ -681,10 +668,6 @@ function IconoTipoPendiente({ tipo }) {
   return <Clock className="text-gray-600 mt-1" size={18} />;
 }
 
-function pctText(a, b) {
-  if (!b) return "0%";
-  return `${Math.round((a / b) * 100)}%`;
-}
 function FilterOption({value, onChange, allText, options}) {
   return (
     <select
