@@ -657,14 +657,12 @@ function GraficoTendencia({ tendencia }) {
 }
 
 function IconoTipoPendiente({ tipo }) {
-  if (tipo === "Pendiente de asignar")
+  if (tipo === "Revisar en la Cola IA" || tipo === "Por validar")
     return <ClipboardList className="text-gray-600 mt-1" size={18} />;
-  if (tipo === "Por facturar")
+  if (tipo === "Por pickear" || tipo === "En picking")
     return <UserCheck className="text-blue-600 mt-1" size={18} />;
-  if (tipo === "Por despachar")
+  if (tipo === "Por facturar" || tipo === "Falta la factura" || tipo === "Saldo por facturar")
     return <FileText className="text-yellow-600 mt-1" size={18} />;
-  if (tipo === "Por enviar" || tipo === "En tránsito")
-    return <Truck className="text-purple-600 mt-1" size={18} />;
   return <Clock className="text-gray-600 mt-1" size={18} />;
 }
 

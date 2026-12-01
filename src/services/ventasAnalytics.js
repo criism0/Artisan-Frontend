@@ -1,26 +1,9 @@
 import { checkScope, ModelType, ScopeType } from "./scopeCheck";
 import toast from "../lib/toast";
-
-const ESTADOS = [
-  "Pendiente",
-  "Asignado",
-  "Listo-para-despacho",
-  "Facturado",
-  "Enviado",
-  "Entregado",
-];
-
-const COLOR_POR_ESTADO = {
-  "Pendiente": "bg-gray-400",
-  "Asignado": "bg-blue-500",
-  "Listo-para-despacho": "bg-cyan-500",
-  "Facturado": "bg-yellow-500",
-  "Enviado": "bg-purple-500",
-  "Entregado": "bg-green-500",
-};
+import { ESTADOS_ANTES_DEL_PICKING, ESTADOS_OV, OV, PUNTO_ESTADO_OV, QUE_FALTA_OV } from "../utils/estadosOV.js";
 
 export function colorEstadoVenta(estado) {
-  return COLOR_POR_ESTADO[estado] || "bg-gray-300";
+  return PUNTO_ESTADO_OV[estado] || "bg-gray-300";
 }
 
 export async function cargarDatosVentas(api) {
@@ -98,8 +81,8 @@ export function calcularKpisVentas(ordenes) {
   for (const o of ordenes) {
     const monto = montoOV(o);
     totalFacturado += monto;
-    if (o.estado === "Pendiente" || o.estado === "Asignado") pendientes += 1;
-    if (o.estado === "Entregado") entregadas += 1;
+    if (ESTADOS_ANTES_DEL_PICKING.includes(o.estado)) pendientes += 1;
+    if (o.estado === OV.ENTREGADA) entregadas += 1;
     const f = parseFecha(o);
     if (f && f >= inicioMes) totalMes += monto;
   }
@@ -115,7 +98,7 @@ export function calcularKpisVentas(ordenes) {
 
 export function ovsPorEstado(ordenes) {
   const conteo = new Map();
-  for (const e of ESTADOS) conteo.set(e, { estado: e, cantidad: 0, monto: 0 });
+  for (const e of ESTADOS_OV) conteo.set(e, { estado: e, cantidad: 0, monto: 0 });
   for (const o of ordenes) {
     const e = o.estado || "Otro";
     const ref =
@@ -174,12 +157,7 @@ export function pendientesVentas(ordenes, direccionToCliente, limit = 8) {
   const items = [];
   for (const o of ordenes) {
     const estado = o.estado;
-    let tipo = null;
-    if (estado === "Pendiente") tipo = "Pendiente de asignar";
-    else if (estado === "Asignado") tipo = "Por facturar";
-    else if (estado === "Facturado") tipo = "Por despachar";
-    else if (estado === "Listo-para-despacho") tipo = "Por enviar";
-    else if (estado === "Enviado") tipo = "En tránsito";
+    const tipo = QUE_FALTA_OV[estado] ?? null;
     if (!tipo) continue;
 
     const f = parseFecha(o);
