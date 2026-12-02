@@ -132,8 +132,6 @@ const RevisionEntregas = lazy(() => import("./pages/Logistica/RevisionEntregas")
 const Devoluciones = lazy(() => import("./pages/Logistica/Devoluciones"));
 const EntregasSinRuta = lazy(() => import("./pages/Logistica/EntregasSinRuta"));
 const TransportePage = lazy(() => import("./pages/Logistica/TransportePage"));
-const AsignarVenta = lazy(() => import("./pages/Ventas/AsignarVenta.jsx"));
-const ResumenAsignacionVenta = lazy(() => import("./pages/Ventas/ResumenAsignacionVenta.jsx"));
 
 const InventarioBultos = lazy(() => import("./pages/Inventario/InventarioBultos.jsx"));
 const SesionesInventariado = lazy(() => import("./pages/Inventario/SesionesInventariado.jsx"));
@@ -1076,22 +1074,6 @@ function Routing() {
             element={
               <ProtectedRoute permissions={[[ModelType.ORDEN_VENTA, ScopeType.READ]]}>
                 <OrdenesVentaPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/ventas/ordenes/:ordenId/asignar"
-            element={
-              <ProtectedRoute permissions={[[ModelType.ORDEN_VENTA, ScopeType.WRITE]]}>
-                <AsignarVenta />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/ventas/ordenes/:ordenId/resumen-asignacion"
-            element={
-              <ProtectedRoute permissions={[[ModelType.ORDEN_VENTA, ScopeType.READ]]}>
-                <ResumenAsignacionVenta />
               </ProtectedRoute>
             }
           />

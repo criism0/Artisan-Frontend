@@ -119,5 +119,9 @@ export const REDIRECCIONES = [
   ["/ventas/conciliacion-libredte", "/ventas/conciliacion"],
   ["/ventas/dashboard", "/ventas"],
   ["/ventas/ordenes/:id/edit", "/ventas/ordenes/:id/editar"],
+  // Asignar venta y su resumen se retiraron el 2026-12-02: nadie las enlazaba desde julio; el
+  // picking se hace en el móvil y el detalle de la OV lo completa, reabre o anula.
+  ["/ventas/ordenes/:id/asignar", "/ventas/ordenes/:id"],
+  ["/ventas/ordenes/:id/resumen-asignacion", "/ventas/ordenes/:id"],
   ["/ventas/ordenes/add", "/ventas/ordenes/nuevo"],
 ];
