@@ -12,6 +12,8 @@ import { useApi } from "../../lib/api";
 import { toast } from "../../lib/toast";
 import { checkScope, ModelType, ScopeType } from "../../services/scopeCheck";
 import { mensajeDelBackend } from "../../utils/mensajeError.js";
+import { ModalConfirmacion } from "../../components/UI/PanelAcciones.jsx";
+import { resumenCambioDeRol } from "../../utils/rolesVista.js";
 
 export default function UsuariosPage() {
   const [usuarios, setUsuarios] = useState([]);
@@ -21,12 +23,16 @@ export default function UsuariosPage() {
 
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [loadingRoles, setLoadingRoles] = useState(true);
+  const [areas, setAreas] = useState([]);
+  const [porConfirmar, setPorConfirmar] = useState(null);
 
   const canReadRoles = checkScope(ModelType.ROLE, ScopeType.READ);
+  // El rol se cambia en la misma fila (2026-12-01): antes era otra pantalla, «Asignar roles».
+  const puedeCambiarRol = canReadRoles && checkScope(ModelType.USUARIO, ScopeType.WRITE);
 
   const roleName = (row) => {
     const role = roles?.find((r) => r.id === row.role_id);
-    return role ? role.name : "Sin rol";
+    return role ? role.nombre : "Sin rol";
   };
 
   const fetchRoles = async () => {
@@ -36,8 +42,9 @@ export default function UsuariosPage() {
       return;
     }
     try {
-      const res = await api(`/roles`, { auth: true });
-      setRoles(res);
+      const [r, a] = await Promise.all([api(`/roles/resumen`), api(`/roles/areas`)]);
+      setRoles(r?.data ?? []);
+      setAreas(a?.data?.areas ?? []);
     } catch (err) {
       toast.error(`Error cargando roles: ${mensajeDelBackend(err) ?? err.message}`);
     } finally {
@@ -62,6 +69,28 @@ export default function UsuariosPage() {
     fetchUsuarios();
     fetchRoles();
   }, []);
+
+  const cambiarRol = (row, valor) => {
+    const nuevo = roles.find((r) => String(r.id) === String(valor)) ?? null;
+    const actual = roles.find((r) => r.id === row.role_id) ?? null;
+    setPorConfirmar({
+      label: "Cambiar rol",
+      confirmar: {
+        titulo: `¿${row.nombre || row.email} pasa a ${nuevo ? nuevo.nombre : "Sin rol"}?`,
+        mensaje: resumenCambioDeRol(areas, actual?.niveles ?? {}, nuevo?.niveles ?? {}),
+        textoBoton: "Cambiar rol",
+      },
+      onClick: async () => {
+        try {
+          await api(`/usuarios/${row.id}`, { method: "PUT", body: { role_id: nuevo ? nuevo.id : null } });
+          setUsuarios((us) => us.map((u) => (u.id === row.id ? { ...u, role_id: nuevo ? nuevo.id : null } : u)));
+          toast.success(`${row.nombre || row.email}: ${nuevo ? nuevo.nombre : "sin rol"}`);
+        } catch (err) {
+          toast.error(mensajeDelBackend(err) || "No se pudo cambiar el rol");
+        }
+      },
+    });
+  };
 
   const handleDelete = async (id) => {
     try {
@@ -88,6 +117,21 @@ export default function UsuariosPage() {
       sortValue: (row) => roleName(row),
       Cell: ({ row }) => {
         const role = roles?.find((r) => r.id === row.role_id);
+        if (puedeCambiarRol) {
+          return (
+            <select
+              aria-label={`Rol de ${row.nombre || row.email}`}
+              value={row.role_id ?? ""}
+              onChange={(e) => cambiarRol(row, e.target.value)}
+              className={`rounded-lg border px-2 py-1 text-xs ${role ? "border-gray-300 bg-white" : "border-amber-300 bg-amber-50 text-amber-800"}`}
+            >
+              <option value="">Sin rol</option>
+              {roles.map((r) => (
+                <option key={r.id} value={r.id}>{r.nombre}</option>
+              ))}
+            </select>
+          );
+        }
         return (
           <span
             className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -157,6 +201,7 @@ export default function UsuariosPage() {
       .join(" ");
 
   return (
+    <>
     <DataTable
       title="Usuarios"
       data={usuarios}
@@ -175,5 +220,7 @@ export default function UsuariosPage() {
         </button>
       }
     />
+    <ModalConfirmacion accion={porConfirmar} onCerrar={() => setPorConfirmar(null)} />
+    </>
   );
 }

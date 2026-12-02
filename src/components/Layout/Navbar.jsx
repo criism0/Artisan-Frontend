@@ -157,7 +157,6 @@ export default function Navbar() {
             <MenuGroup>
               <MenuLink to="/admin/usuarios" icon={<Users />} label="Usuarios" isAllowed={puede(ModelType.USUARIO) && puede(ModelType.ROLE)} />
               <MenuLink to="/admin/roles" icon={<ShieldCheck />} label="Roles" isAllowed={puede(ModelType.ROLE)} />
-              <MenuLink to="/admin/asignar-roles" icon={<ShieldUser />} label="Asignar roles" isAllowed={puede(ModelType.ROLE, ScopeType.WRITE)} />
               <MenuLink to="/admin/generar-qr" icon={<QrCode />} label="Generar QR" isAllowed={puede(ModelType.USUARIO, ScopeType.WRITE)} />
               <MenuLink to="/admin/consumo-ia" icon={<BrainCircuit />} label="Consumo de IA" isAllowed={puede(ModelType.COSTO_MARGINAL)} />
             </MenuGroup>

@@ -9,7 +9,9 @@
  * `rutas-antiguas.test.js` falla si una vista vuelve a escribir una ruta antigua.
  */
 export const REDIRECCIONES = [
-  ["/AsignarRoles", "/admin/asignar-roles"],
+  ["/AsignarRoles", "/admin/usuarios"],
+  // El rol se cambia en la lista de usuarios (2026-12-01).
+  ["/admin/asignar-roles", "/admin/usuarios"],
   ["/Bodegas", "/catalogo/bodegas"],
   ["/Bodegas/:id", "/catalogo/bodegas/:id"],
   ["/Bodegas/:id/edit", "/catalogo/bodegas/:id/editar"],
