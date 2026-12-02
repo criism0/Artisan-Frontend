@@ -13,6 +13,8 @@ import {
   getCurrentUserRole,
   isAdminOrSuperAdmin,
   checkScope,
+  puedeArea,
+  setCurrentUser,
 } from "../scopeCheck";
 
 // Helper: crea un JWT fake (header.payload.signature)
@@ -339,5 +341,24 @@ describe("checkScope para administradores", () => {
 
     expect(checkScope(ModelType.ROLE, ScopeType.DELETE)).toBe(true);
     expect(checkScope(ModelType.USUARIO, ScopeType.WRITE)).toBe(true);
+  });
+});
+
+// ─── Menú por áreas (2026-12-01) ─────────────────────────────────────
+describe("puedeArea", () => {
+  it("decide por el nivel del área, no por las lecturas sueltas", () => {
+    setCurrentUser({ role: "Transportista", scopes: { OrdenCompra: ["Read"] }, areas: { ventas: 1, logistica: 2, adquisiciones: 0 } });
+    expect(puedeArea("logistica")).toBe(true);
+    expect(puedeArea("logistica", 3)).toBe(false);
+    expect(puedeArea("adquisiciones")).toBe(false);
+    expect(puedeArea("calidad")).toBe(false);
+  });
+
+  it("los administradores ven todo y sin niveles no filtra", () => {
+    setCurrentUser({ role: "Administrador", areas: { administracion: 2 } });
+    expect(puedeArea("administracion", 3)).toBe(true);
+    setCurrentUser({ role: "Transportista", scopes: {} });
+    expect(puedeArea("adquisiciones")).toBe(true);
+    setCurrentUser(null);
   });
 });
