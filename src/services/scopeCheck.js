@@ -191,6 +191,19 @@ export function checkScope(modelType, scopeType) {
  * Checks if the current user has a group of scopes
  * @param {Array} permissions - The models and scopes to check (e.g, [[ModelType.ROLE, ScopeType.READ],])
  */
+/**
+ * ¿El rol tiene al menos `nivel` en el área? (0 sin acceso · 1 ver · 2 operar · 3 administrar).
+ * El menú se arma con esto: los permisos sueltos incluyen lecturas de otras áreas que las pantallas
+ * usan (Logística lee órdenes de compra), y con ellos aparecían módulos ajenos (2026-12-01).
+ * Si el backend todavía no manda `areas`, no se filtra: decide el permiso de cada enlace.
+ */
+export function puedeArea(area, nivel = 1) {
+  if (isAdminOrSuperAdmin()) return true;
+  const areas = currentUser?.areas;
+  if (!areas || typeof areas !== "object") return true;
+  return (areas[area] ?? 0) >= nivel;
+}
+
 export default function checkScopes(permissions) {
   let isAllowed = true;
   for (let i = 0; i < permissions.length; i++) {

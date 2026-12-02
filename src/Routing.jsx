@@ -78,9 +78,8 @@ const Usuarios = lazy(() => import("./pages/Usuarios/Usuarios"));
 const UsuarioById = lazy(() => import("./pages/Usuarios/UsuarioById.jsx"));
 const AddUsuario = lazy(() => import("./pages/Usuarios/AddUsuario"));
 const UsuarioAsignarBodega = lazy(() => import("./pages/Usuarios/UsuarioAsignarBodega.jsx"));
-const RolManagement = lazy(() => import("./pages/Roles/RolManagement"));
-const RolDetail = lazy(() => import("./pages/Roles/RolDetail"));
-const AsignarRoles = lazy(() => import("./pages/Roles/AsignarRoles"));
+const Roles = lazy(() => import("./pages/Roles/Roles.jsx"));
+const RolEditor = lazy(() => import("./pages/Roles/RolEditor.jsx"));
 
 // ====== Inventarios ======
 const Inventario = lazy(() => import("./pages/Inventario/Inventario"));
@@ -891,7 +890,7 @@ function Routing() {
             path="/admin/roles"
             element={
               <ProtectedRoute permissions={[[ModelType.ROLE, ScopeType.READ]]}>
-                <RolManagement />
+                <Roles />
               </ProtectedRoute>
             }
           />
@@ -899,7 +898,7 @@ function Routing() {
             path="/admin/roles/nuevo"
             element={
               <ProtectedRoute permissions={[[ModelType.ROLE, ScopeType.WRITE]]}>
-                <RolManagement />
+                <RolEditor />
               </ProtectedRoute>
             }
           />
@@ -907,7 +906,7 @@ function Routing() {
             path="/admin/roles/:id"
             element={
               <ProtectedRoute permissions={[[ModelType.ROLE, ScopeType.READ]]}>
-                <RolDetail />
+                <RolEditor />
               </ProtectedRoute>
             }
           />
@@ -915,18 +914,7 @@ function Routing() {
             path="/admin/roles/:id/editar"
             element={
               <ProtectedRoute permissions={[[ModelType.ROLE, ScopeType.WRITE]]}>
-                <RolManagement />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/asignar-roles"
-            element={
-              <ProtectedRoute permissions={[
-                [ModelType.ROLE, ScopeType.READ],
-                [ModelType.USUARIO, ScopeType.WRITE]
-              ]}>
-                <AsignarRoles />
+                <RolEditor />
               </ProtectedRoute>
             }
           />
