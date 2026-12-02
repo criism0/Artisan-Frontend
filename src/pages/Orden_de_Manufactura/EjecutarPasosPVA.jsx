@@ -130,7 +130,13 @@ export default function EjecutarPasosPVA() {
       const pautaDetalle = await api(`/pautas-valor-agregado/${id}`, { method: "GET" });
       setPauta(pautaDetalle);
 
-      const data = await api(`/registros-pasos-valor-agregado/pauta/${id}`, { method: "GET" });
+      // Quien puede ejecutar pasos sincroniza: crea en Pendiente los registros de pasos que se
+      // agregaron al proceso después de crear la pauta. Quien sólo mira, lee (el GET no escribe),
+      // y una pauta completada tampoco se sincroniza: no debe volver a tener pasos pendientes.
+      const completada = String(pautaDetalle?.estado || "").toLowerCase().includes("complet");
+      const data = canWriteAddedValueStepRegistry && !completada
+        ? await api(`/registros-pasos-valor-agregado/pauta/${id}/sincronizar`, { method: "POST" })
+        : await api(`/registros-pasos-valor-agregado/pauta/${id}`, { method: "GET" });
       const ordered = (data.registroPasos || []).sort(
         (a, b) => (a.pasoValorAgregado?.orden ?? 0) - (b.pasoValorAgregado?.orden ?? 0)
       );

@@ -8,6 +8,7 @@ import { checkScope, ModelType, ScopeType } from "../../services/scopeCheck.js";
 import { useConfirm } from "../../components/Modals/ConfirmProvider.jsx";
 import { formatFecha } from "../../lib/dateUtils";
 import PageHeader from "../../components/UI/PageHeader";
+import { OV } from "../../utils/estadosOV.js";
 
 export default function ResumenAsignacionVenta() {
   const { ordenId } = useParams();
@@ -130,21 +131,20 @@ export default function ResumenAsignacionVenta() {
     }
 
     if (!(await confirm({
-      title: "¿Volver la orden a Pendiente?",
-      message: "Esto eliminará el pallet actual y creará uno nuevo vacío.",
-      confirmText: "Volver a Pendiente",
+      title: "¿Reabrir el picking de esta orden?",
+      message: "La orden vuelve a En picking para seguir agregando bultos. Lo ya pickeado se conserva.",
+      confirmText: "Reabrir",
     }))) {
       return;
     }
 
     setIsProcessing(true);
     try {
-
-      // Volver la orden a estado "Pendiente"
+      // Lista para facturación → En picking, conservando lo pickeado (igual que en el detalle de la OV).
       await api(`/ordenes-venta/${ordenId}/volver-a-pendiente`, {
         method: "PUT",
       });
-      toast.success("Estado actualizado a Pendiente");
+      toast.success("Orden reabierta: vuelve a En picking");
 
       // Navegar a la vista de asignar productos
       navigate(`/ventas/ordenes/${ordenId}/asignar`);
@@ -163,8 +163,9 @@ export default function ResumenAsignacionVenta() {
 
   const { productosAsignados, palletId, bodegaId } = resumenAsignaciones;
 
-  // Verificar el estado de la orden
-  const puedeVolverAPendiente = orden.estado === "Listo-para-despacho";
+  // El backend sólo reabre desde Lista para facturación (antes comparaba con
+  // «Listo-para-despacho», un estado que ya no existe, y el botón nunca aparecía).
+  const puedeVolverAPendiente = orden.estado === OV.LISTA_FACTURACION;
 
   return (
     <div>
@@ -309,7 +310,7 @@ export default function ResumenAsignacionVenta() {
             disabled={isProcessing}
             className="px-6 py-2 bg-orange-500 text-white rounded hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            {isProcessing ? "Procesando..." : "Volver a Estado Pendiente"}
+            {isProcessing ? "Procesando..." : "Reabrir picking"}
           </button>
         )}
         <button
