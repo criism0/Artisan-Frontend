@@ -398,17 +398,17 @@ export const dteService = {
   // guardada, donde `id_local` recién existe DESPUÉS de facturar — y respondía «la orden no
   // tiene dirección de facturación» justo a quien quería mirar antes de emitir.
   verPrevisualizacion: async (tipo, referenciaId, opciones = {}) => {
-    const params = new URLSearchParams();
-    if (opciones.idLocal) params.set('id_local', String(opciones.idLocal));
-    if (opciones.fecha) params.set('fecha', opciones.fecha);
+    // POST (era GET hasta el 2026-12-02): cada previsualización deja un borrador en LibreDTE.
+    const datos = {};
+    if (opciones.idLocal) datos.id_local = String(opciones.idLocal);
+    if (opciones.fecha) datos.fecha = opciones.fecha;
     // La fecha de pago elegida en el modal: sin ella el PDF de previsualización mostraría un
     // vencimiento distinto al que se va a emitir, que es justo para lo que sirve mirarlo.
-    if (opciones.vencimiento) params.set('vencimiento', opciones.vencimiento);
-    if (opciones.transportista) params.set('transportista', opciones.transportista);
-    for (const [clave, valor] of Object.entries(soloConValor(opciones.traslado))) params.set(clave, valor);
-    const query = params.toString() ? `?${params.toString()}` : '';
+    if (opciones.vencimiento) datos.vencimiento = opciones.vencimiento;
+    if (opciones.transportista) datos.transportista = opciones.transportista;
+    Object.assign(datos, soloConValor(opciones.traslado));
 
-    const blob = await apiBlob(`/facturacion/previsualizar/${tipo}/${referenciaId}${query}`);
+    const blob = await apiBlob(`/facturacion/previsualizar/${tipo}/${referenciaId}`, { method: 'POST', body: datos });
     const url = URL.createObjectURL(blob);
     const ventana = window.open(url, '_blank');
     if (ventana) {
